@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  miles     Int       @default(0)
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  userId      String
+  flightId    String
+  status      String
+  totalPrice  Float
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  flight      Flight   @relation(fields: [flightId], references: [id])
+}
+
+model Flight {
+  id           String    @id @default(cuid())
+  number       String    @unique
+  fromCode     String
+  toCode       String
+  departureAt  DateTime
+  arrivalAt    DateTime
+  duration     String
+  stops        Int
+  price        Float
+  aircraftId   String?
+  bookings     Booking[]
+}
+
+model Airport {
+  id    String @id @default(cuid())
+  code  String @unique
+  name  String
+  city  String
+}
+
+model Aircraft {
+  id    String @id @default(cuid())
+  name  String
+  type  String
+}
+
+model Hotel {
+  id          String      @id @default(cuid())
+  name        String
+  city        String
+  stars       Int
+  distanceKm  Float
+  pricePerNight Float
+  rooms       HotelRoom[]
+}
+
+model HotelRoom {
+  id       String @id @default(cuid())
+  hotelId  String
+  name     String
+  price    Float
+  hotel    Hotel  @relation(fields: [hotelId], references: [id])
+}
+
+model TravelPackage {
+  id          String @id @default(cuid())
+  category    String
+  destination String
+  duration    String
+  price       Float
+}
+
+model LoyaltyMile {
+  id        String   @id @default(cuid())
+  userId    String
+  value     Int
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+}
